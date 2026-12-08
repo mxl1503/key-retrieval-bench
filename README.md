@@ -1,6 +1,16 @@
-# Capstone Project
+# Key Retrieval Benchmark
 
-This repository contains a Python implementation of a **key-server** exposing a small HTTP API for retrieving symmetric keys (for experiments/integration tests).
+This UNSW capstone investigates how much fetching keys from a remote server
+adds to the time it takes to encrypt and decrypt batches of files. The
+benchmark compares three key retrieval strategies.
+
+- Fetch a separate key from the server for each file.
+- Cache one shared key per phase and use a fresh nonce, IV, or tweak for each file.
+- Cache one master key per phase and derive a distinct key locally for each file.
+
+The Python benchmark varies network latency and key-server capacity independently.
+It measures the total time to process a batch using AES-GCM, AES-XTS, or
+AES-CBC-ESSIV, including the time spent fetching keys.
 
 ## Prerequisites
 
