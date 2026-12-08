@@ -1,0 +1,38 @@
+# Experiment configurations — pass to the orchestrator with:
+#   python -m orchestrator --config experiments/configs.yaml::KEY
+#
+# See src/orchestrator/config.py for all available fields.
+
+example:
+  server_url: "http://localhost:8000"
+  key_mode: "unique"
+  num_files: 100
+  file_size_bytes: 1024
+  shared_key_name: "master"
+  key_size: 32
+  seed: 42
+  output_dir: "results"
+  algorithm: "AES-256-GCM"
+  latency_ms: 0
+
+latency:
+  server_url: "http://localhost:8000"
+  key_mode: "unique"
+  num_files: 100
+  shared_key_name: "master"
+  key_size: 64
+  seed: 42
+  output_dir: "results"
+  algorithm: "AES-256-XTS"
+  latency_ms: 100
+
+shared_key:
+  server_url: "http://localhost:8000"
+  key_mode: "shared"
+  num_files: 100
+  file_size_bytes: 1024
+  shared_key_name: "master"
+  key_size: 32
+  seed: 42
+  output_dir: "results"
+  latency_ms: 0

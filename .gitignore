@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Ruff
+.ruff_cache/
+
+# Pytest
+.pytest_cache/
+
+# Environment variables
+.env
+.env.local
+
+# Misc
+.idea/
+.vscode/
+.DS_Store
+
+
+# Experiment runs (track charts only)
+results/*
+!results/charts/
+!results/charts/**
+
+experiments/chart_spec/results/*
+experiments/chart_spec/configs/*

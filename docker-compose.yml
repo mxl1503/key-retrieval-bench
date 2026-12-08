@@ -1,0 +1,72 @@
+# Compose stack for the capstone key-server, latency middleware, and the
+# experiment orchestrator. Env vars in `.env` at the project root are 
+# auto-loaded by compose for `${VAR:-default}` substitution.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: src/server/Dockerfile
+    image: capstone:dev
+    ports:
+      - "8000:8000"
+    environment:
+      - KEY_SERVER_MAX_WORKERS=${KEY_SERVER_MAX_WORKERS:-}
+      - KEY_SERVER_REQUEST_DELAY_MS=${KEY_SERVER_REQUEST_DELAY_MS:-0}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 2s
+      retries: 10
+
+  middleware:
+    image: capstone:dev
+    depends_on:
+      server:
+        condition: service_healthy
+    command:
+      - python
+      - -m
+      - middleware
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --upstream
+      - ${MIDDLEWARE_UPSTREAM:-http://server:8000}
+      - --delay-request-ms
+      - ${MIDDLEWARE_DELAY_REQUEST_MS:-100}
+      - --delay-response-ms
+      - ${MIDDLEWARE_DELAY_RESPONSE_MS:-100}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 10s
+      timeout: 2s
+      retries: 10
+
+  # Run experiments end-to-end inside the compose network using
+  #   docker compose --profile experiment run --rm orchestrator
+  # or with a custom config like:
+  #   docker compose --profile experiment run --rm orchestrator \
+  #     python -m orchestrator --config /app/experiments/configs.yaml::latency
+  orchestrator:
+    image: capstone:dev
+    profiles: ["experiment"]
+    depends_on:
+      server:
+        condition: service_healthy
+      middleware:
+        condition: service_healthy
+    environment:
+      - KEY_SERVER_URL=http://server:8000
+    volumes:
+      - ./results:/app/results
+      - ./experiments:/app/experiments:ro
+    command:
+      - python
+      - -m
+      - orchestrator
+      - --config
+      - /app/experiments/configs.yaml::example
